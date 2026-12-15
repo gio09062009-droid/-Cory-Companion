@@ -5,10 +5,10 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.IBinder
@@ -21,8 +21,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.FrameLayout
-import androidx.core.app.NotificationCompat
-import android.content.Context
+import kotlin.math.abs
 
 class OverlayService : Service() {
     private lateinit var windowManager: WindowManager
@@ -43,7 +42,7 @@ class OverlayService : Service() {
             this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
+        val notification: Notification = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("Cory Companion")
             .setContentText(getString(R.string.overlay_notification))
@@ -115,8 +114,7 @@ class OverlayService : Service() {
             }
             setOnClickListener { stopSelf() }
         }
-        val closeParams = FrameLayout.LayoutParams(38, 38, Gravity.TOP or Gravity.END)
-        root.addView(closeButton, closeParams)
+        root.addView(closeButton, FrameLayout.LayoutParams(38, 38, Gravity.TOP or Gravity.END))
 
         val layoutParams = WindowManager.LayoutParams(
             dp(220),
@@ -132,7 +130,7 @@ class OverlayService : Service() {
             y = dp(150)
         }
 
-        root.setOnTouchListener(object : View.OnTouchListener {
+        web.setOnTouchListener(object : View.OnTouchListener {
             private var startX = 0
             private var startY = 0
             private var downX = 0f
@@ -152,10 +150,10 @@ class OverlayService : Service() {
                     MotionEvent.ACTION_MOVE -> {
                         val dx = (event.rawX - downX).toInt()
                         val dy = (event.rawY - downY).toInt()
-                        if (kotlin.math.abs(dx) > dp(5) || kotlin.math.abs(dy) > dp(5)) moved = true
+                        if (abs(dx) > dp(5) || abs(dy) > dp(5)) moved = true
                         layoutParams.x = (startX - dx).coerceAtLeast(0)
                         layoutParams.y = (startY + dy).coerceAtLeast(0)
-                        windowManager.updateViewLayout(view, layoutParams)
+                        windowManager.updateViewLayout(root, layoutParams)
                         return true
                     }
                     MotionEvent.ACTION_UP -> {
@@ -167,14 +165,14 @@ class OverlayService : Service() {
                         return true
                     }
                 }
-                return false
+                return true
             }
         })
 
         overlayRoot = root
         try {
             windowManager.addView(root, layoutParams)
-        } catch (error: Exception) {
+        } catch (_: Exception) {
             stopSelf()
         }
     }
@@ -205,9 +203,7 @@ class OverlayService : Service() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        return START_STICKY
-    }
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
     override fun onDestroy() {
         isRunning = false
