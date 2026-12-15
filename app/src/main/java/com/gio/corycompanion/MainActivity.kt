@@ -97,7 +97,12 @@ class MainActivity : Activity() {
         if (requestCode == REQUEST_MIC) {
             waitingForMicPermission = false
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                if (Settings.canDrawOverlays(this)) startOverlayService()
+                if (Settings.canDrawOverlays(this)) {
+                    webView.evaluateJavascript("(localStorage.getItem('cory_ai_personality_v1') || 'deredere')") { rawMode ->
+                        val mode = rawMode?.trim('"')?.takeIf { it in listOf("deredere", "tsundere", "skull") } ?: "deredere"
+                        startOverlayService(mode)
+                    }
+                }
                 else Toast.makeText(this, "Ahora permití que Cory aparezca sobre otras aplicaciones y volvé a activarla.", Toast.LENGTH_LONG).show()
             } else {
                 Toast.makeText(this, "Cory necesita permiso de micrófono para escucharte.", Toast.LENGTH_LONG).show()
