@@ -1,7 +1,9 @@
 package com.gio.corycompanion
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -10,7 +12,6 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
-import android.view.View
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -21,17 +22,14 @@ import android.widget.Toast
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var overlayButton: Button
+    private var waitingForMicPermission = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         window.statusBarColor = Color.rgb(16, 11, 25)
         window.navigationBarColor = Color.rgb(16, 11, 25)
 
-        val root = FrameLayout(this).apply {
-            setBackgroundColor(Color.rgb(16, 11, 25))
-        }
-
+        val root = FrameLayout(this).apply { setBackgroundColor(Color.rgb(16, 11, 25)) }
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -41,10 +39,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(16, 11, 25))
             loadUrl(CORY_URL)
         }
-        root.addView(webView, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.MATCH_PARENT
-        ))
+        root.addView(webView, FrameLayout.LayoutParams(-1, -1))
 
         overlayButton = Button(this).apply {
             text = "✦ Cory flotante"
@@ -60,15 +55,11 @@ class MainActivity : Activity() {
             setPadding(18, 8, 18, 8)
             setOnClickListener { toggleOverlay() }
         }
-        val buttonParams = FrameLayout.LayoutParams(
+        root.addView(overlayButton, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.WRAP_CONTENT,
             Gravity.TOP or Gravity.END
-        ).apply {
-            topMargin = 14
-            marginEnd = 14
-        }
-        root.addView(overlayButton, buttonParams)
+        ).apply { topMargin = 14; marginEnd = 14 })
         setContentView(root)
     }
 
@@ -78,25 +69,37 @@ class MainActivity : Activity() {
             updateOverlayButton(false)
             return
         }
-
         if (!Settings.canDrawOverlays(this)) {
             Toast.makeText(this, "Permití que Cory se muestre sobre otras aplicaciones.", Toast.LENGTH_LONG).show()
-            val intent = Intent(
-                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:$packageName")
-            )
-            startActivity(intent)
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
             return
         }
-
-        val intent = Intent(this, OverlayService::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(intent)
-        } else {
-            startService(intent)
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            waitingForMicPermission = true
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_MIC)
+            return
         }
+        startOverlayService()
+    }
+
+    private fun startOverlayService() {
+        val intent = Intent(this, OverlayService::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent) else startService(intent)
         updateOverlayButton(true)
-        Toast.makeText(this, "Cory flotante activándose…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Cory flotante activándose con escucha por voz…", Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_MIC) {
+            waitingForMicPermission = false
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                if (Settings.canDrawOverlays(this)) startOverlayService()
+                else Toast.makeText(this, "Ahora permití que Cory aparezca sobre otras aplicaciones y volvé a activarla.", Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(this, "Cory necesita permiso de micrófono para escucharte.", Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     override fun onResume() {
@@ -109,11 +112,15 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        if (::webView.isInitialized) webView.destroy()
+        if (::webView.isInitialized) {
+            webView.stopLoading()
+            webView.destroy()
+        }
         super.onDestroy()
     }
 
     companion object {
         const val CORY_URL = "https://gio09062009-droid.github.io/Cory-ia-preview/"
+        private const val REQUEST_MIC = 4102
     }
 }
