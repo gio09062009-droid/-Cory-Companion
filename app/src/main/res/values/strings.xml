@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cory Companion</string>
+    <string name="overlay_channel_name">Cory flotante</string>
+    <string name="overlay_notification">Cory está visible sobre tus aplicaciones</string>
+</resources>
