@@ -2,7 +2,7 @@ name: Build Cory Companion APK
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "feature/screen-vision" ]
   workflow_dispatch:
 
 permissions:
