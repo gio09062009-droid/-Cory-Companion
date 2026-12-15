@@ -49,6 +49,7 @@ class OverlayService : Service() {
     private var restarting = false
     private val conversation = JSONArray()
     private var lastHeard = ""
+    private var currentMode = "deredere"
 
     override fun onCreate() {
         super.onCreate()
@@ -298,7 +299,7 @@ class OverlayService : Service() {
                 val start = (conversation.length() - 12).coerceAtLeast(0)
                 for (i in start until conversation.length()) messages.put(conversation.getJSONObject(i))
                 messages.put(JSONObject().put("role", "user").put("content", text))
-                val payload = JSONObject().put("messages", messages).put("mode", "deredere")
+                val payload = JSONObject().put("messages", messages).put("mode", currentMode)
                 val connection = (URL("$API_URL/api/chat").openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"
                     connectTimeout = 20000
@@ -331,6 +332,7 @@ class OverlayService : Service() {
     }
 
     private fun speakReply(reply: String) {
+        statusText?.text = reply.take(34)
         speaking = true
         listening = false
         updateMicUi()
@@ -395,7 +397,11 @@ class OverlayService : Service() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_NOT_STICKY
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        currentMode = intent?.getStringExtra("personality_mode")
+            ?.takeIf { it in listOf("deredere", "tsundere", "skull") } ?: currentMode
+        return START_NOT_STICKY
+    }
 
     override fun onDestroy() {
         isRunning = false
