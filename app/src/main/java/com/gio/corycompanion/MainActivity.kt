@@ -79,11 +79,14 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_MIC)
             return
         }
-        startOverlayService()
+        webView.evaluateJavascript("(localStorage.getItem('cory_ai_personality_v1') || 'deredere')") { rawMode ->
+            val mode = rawMode?.trim('"')?.takeIf { it in listOf("deredere", "tsundere", "skull") } ?: "deredere"
+            startOverlayService(mode)
+        }
     }
 
-    private fun startOverlayService() {
-        val intent = Intent(this, OverlayService::class.java)
+    private fun startOverlayService(mode: String) {
+        val intent = Intent(this, OverlayService::class.java).putExtra("personality_mode", mode)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent) else startService(intent)
         updateOverlayButton(true)
         Toast.makeText(this, "Cory flotante activándose con escucha por voz…", Toast.LENGTH_SHORT).show()
