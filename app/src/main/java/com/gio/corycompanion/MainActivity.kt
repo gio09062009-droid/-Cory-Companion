@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.projection.MediaProjectionManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -61,6 +62,27 @@ class MainActivity : Activity() {
             Gravity.TOP or Gravity.END
         ).apply { topMargin = 14; marginEnd = 14 })
         setContentView(root)
+        if (intent?.action == ACTION_REQUEST_SCREEN_VISION) requestScreenVisionPermission()
+    }
+
+    private fun requestScreenVisionPermission() {
+        val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        startActivityForResult(manager.createScreenCaptureIntent(), REQUEST_SCREEN_VISION)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_SCREEN_VISION) {
+            if (resultCode == RESULT_OK && data != null) {
+                val serviceIntent = Intent(this, OverlayService::class.java).apply {
+                    action = ACTION_START_SCREEN_VISION
+                    putExtra(EXTRA_PROJECTION_RESULT, resultCode)
+                    putExtra(EXTRA_PROJECTION_DATA, data)
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(serviceIntent) else startService(serviceIntent)
+                Toast.makeText(this, "Visión de Cory activada. Podés detenerla desde la ventana flotante.", Toast.LENGTH_LONG).show()
+            } else Toast.makeText(this, "No se activó la captura de pantalla.", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun toggleOverlay() {
@@ -128,6 +150,11 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        const val ACTION_REQUEST_SCREEN_VISION = "com.gio.corycompanion.REQUEST_SCREEN_VISION"
+        const val ACTION_START_SCREEN_VISION = "com.gio.corycompanion.START_SCREEN_VISION"
+        const val EXTRA_PROJECTION_RESULT = "projection_result"
+        const val EXTRA_PROJECTION_DATA = "projection_data"
+        private const val REQUEST_SCREEN_VISION = 4103
         const val CORY_URL = "https://gio09062009-droid.github.io/Cory-ia-preview/"
         private const val REQUEST_MIC = 4102
     }
