@@ -65,6 +65,12 @@ class MainActivity : Activity() {
         if (intent?.action == ACTION_REQUEST_SCREEN_VISION) requestScreenVisionPermission()
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == ACTION_REQUEST_SCREEN_VISION) requestScreenVisionPermission()
+    }
+
     private fun requestScreenVisionPermission() {
         val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         startActivityForResult(manager.createScreenCaptureIntent(), REQUEST_SCREEN_VISION)
