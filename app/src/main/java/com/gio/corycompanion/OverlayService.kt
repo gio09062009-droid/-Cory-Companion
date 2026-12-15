@@ -53,6 +53,10 @@ class OverlayService : Service() {
     private var speaking = false
     private var muted = false
     private var restarting = false
+    private val restartTask = Runnable {
+        restarting = false
+        if (!muted && !speaking && isRunning) startListening()
+    }
     private val conversation = JSONArray()
     private var lastHeard = ""
     private var currentMode = "deredere"
@@ -305,15 +309,13 @@ class OverlayService : Service() {
     private fun scheduleRestart() {
         if (muted || speaking || restarting) return
         restarting = true
-        handler.postDelayed({
-            restarting = false
-            if (!muted && !speaking && isRunning) startListening()
-        }, 900)
+        handler.removeCallbacks(restartTask)
+        handler.postDelayed(restartTask, 900)
     }
 
     private fun stopListening() {
         listening = false
-        handler.removeCallbacksAndMessages(null)
+        handler.removeCallbacks(restartTask)
         restarting = false
         try { speechRecognizer?.cancel() } catch (_: Exception) {}
         updateMicUi()
