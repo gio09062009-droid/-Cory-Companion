@@ -448,20 +448,27 @@ class OverlayService : Service() {
     private fun startScreenVision(resultCode: Int, data: Intent) {
         if (screenVision != null) return
         try {
-            if (Build.VERSION.SDK_INT >= 34) {
-                val notification = Notification.Builder(this, CHANNEL_ID)
-                    .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-                    .setContentTitle("Cory Companion · Visión activa")
-                    .setContentText("Cory revisa la pantalla con tu permiso. Tocá ◉ para detener.")
-                    .setOngoing(true)
-                    .build()
-                startForeground(
+            val notification = Notification.Builder(this, CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+                .setContentTitle("Cory Companion · Visión activa")
+                .setContentText("Cory revisa la pantalla con tu permiso. Tocá ◉ para detener.")
+                .setOngoing(true)
+                .build()
+            when {
+                Build.VERSION.SDK_INT >= 34 -> startForeground(
                     NOTIFICATION_ID,
                     notification,
                     android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or
                         android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE or
                         android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
                 )
+                Build.VERSION.SDK_INT >= 29 -> startForeground(
+                    NOTIFICATION_ID,
+                    notification,
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE or
+                        android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+                )
+                else -> startForeground(NOTIFICATION_ID, notification)
             }
             val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             val projection = manager.getMediaProjection(resultCode, data)
