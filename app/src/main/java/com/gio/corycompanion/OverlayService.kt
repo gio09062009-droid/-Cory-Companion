@@ -346,7 +346,7 @@ class OverlayService : Service() {
                     doOutput = true
                     setRequestProperty("Content-Type", "application/json")
                 }
-                val payload = JSONObject().put("text", reply.take(1000)).put("mode", "deredere")
+                val payload = JSONObject().put("text", reply.take(1000)).put("mode", currentMode)
                 connection.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
                 if (connection.responseCode !in 200..299) throw Exception("TTS no disponible")
                 audioFile = File(cacheDir, "cory-reply-${System.currentTimeMillis()}.mp3")
