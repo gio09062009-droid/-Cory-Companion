@@ -156,12 +156,12 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        const val ACTION_REQUEST_SCREEN_VISION = "com.gio.corycompanion.REQUEST_SCREEN_VISION"
-        const val ACTION_START_SCREEN_VISION = "com.gio.corycompanion.START_SCREEN_VISION"
+        const val ACTION_REQUEST_SCREEN_VISION = "com.gio.corycompanion.next.REQUEST_SCREEN_VISION"
+        const val ACTION_START_SCREEN_VISION = "com.gio.corycompanion.next.START_SCREEN_VISION"
         const val EXTRA_PROJECTION_RESULT = "projection_result"
         const val EXTRA_PROJECTION_DATA = "projection_data"
         private const val REQUEST_SCREEN_VISION = 4103
-        const val CORY_URL = "https://gio09062009-droid.github.io/Cory-ia-preview/"
+        const val CORY_URL = "https://cory-ai-preview.pages.dev/"
         private const val REQUEST_MIC = 4102
     }
 }

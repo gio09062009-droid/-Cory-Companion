@@ -2,7 +2,7 @@ name: Build Cory Companion APK
 
 on:
   push:
-    branches: [ "main", "feature/screen-vision" ]
+    branches: [ "main", "feature/screen-vision", "feature/cory-companion-020" ]
   workflow_dispatch:
 
 permissions:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build validation APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -33,12 +33,12 @@ jobs:
         with:
           gradle-version: "9.6.0"
 
-      - name: Build APK
+      - name: Build validation APK
         run: gradle assembleDebug
 
-      - name: Upload APK
+      - name: Upload validation APK
         uses: actions/upload-artifact@v4
         with:
-          name: cory-companion-debug-apk
+          name: cory-companion-0.2.0-validation
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

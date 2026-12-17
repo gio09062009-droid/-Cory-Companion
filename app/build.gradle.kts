@@ -9,11 +9,12 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.gio.corycompanion"
+        // Package separado: permite instalar esta versión junto a la 0.1.0.
+        applicationId = "com.gio.corycompanion.next"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     compileOptions {
